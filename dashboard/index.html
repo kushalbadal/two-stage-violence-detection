@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-Stage Video Violence Detection: results dashboard</title>
+<style>
+.viz-root{color-scheme:light;
+  --page:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
+  --ring:rgba(11,11,11,.10);--s1:#257de0;--s2:#f47230;--s3:#00b894;--muted:#c4c4c4;
+  --good:#0aac23;--crit:#dc3c3d;--goodtext:#006c10;
+  --seq1:#cce3fd;--seq2:#9dc8f7;--seq3:#6aabf1;--seq4:#338ced;--seq5:#2370cd;--seq6:#1757ac;--seq7:#0e3d7e;}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
+  --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;
+  --ring:rgba(255,255,255,.10);--s1:#338ced;--s2:#e76624;--s3:#00a888;--muted:#4a4a4a;--goodtext:#53c556;}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;
+  --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;
+  --ring:rgba(255,255,255,.10);--s1:#338ced;--s2:#e76624;--s3:#00a888;--muted:#4a4a4a;--goodtext:#53c556;}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:28px 32px 48px}
+.wrap{max-width:1360px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:20px}
+h1{font-size:26px;margin:0 0 6px}
+.sub{color:var(--ink2);font-size:14px;margin:0;line-height:1.5}
+.btn{background:var(--surface);color:var(--ink);border:1px solid var(--ring);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--axis)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:14px}
+.tile{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px 18px}
+.tile .v{font-size:30px;font-weight:700;letter-spacing:-.5px}
+.tile .l{font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.35}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:18px 20px;min-width:0}
+.card h2{font-size:15px;margin:0 0 3px}
+.card .cs{font-size:12.5px;color:var(--ink2);margin:0 0 10px;line-height:1.4}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink2);font-size:12px;font-family:inherit}
+svg .val{fill:var(--ink);font-size:12px}
+svg .valb{fill:var(--ink);font-size:12px;font-weight:700}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:2px 0 8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+details{margin-top:8px;font-size:12.5px;color:var(--ink2)}
+summary{cursor:pointer}
+table{border-collapse:collapse;margin-top:6px;font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+td,th{padding:3px 10px 3px 0;text-align:left;border-bottom:1px solid var(--grid)}
+th{color:var(--ink2);font-weight:600}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--ring);box-shadow:0 4px 18px rgba(0,0,0,.18);border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.45;opacity:0;transition:opacity .08s;z-index:10;max-width:280px}
+#tip b{font-weight:700}
+video{width:100%;border-radius:10px;display:block;background:#000}
+.explorer{display:grid;grid-template-columns:3fr 2fr;gap:18px;align-items:start}
+.detail{border:1px solid var(--ring);border-radius:12px;padding:14px 16px;min-height:230px}
+.detail .big{font-size:26px;font-weight:700}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;color:#fff}
+.hit{cursor:pointer}
+.foot{color:var(--ink2);font-size:12px;margin-top:18px;line-height:1.6}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.c4,.c5,.c6,.c7,.c8{grid-column:span 12}.explorer{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+<header>
+  <div>
+    <h1>Two-Stage Video Violence Detection</h1>
+    <p class="sub">Multi-stream feature fusion and a temporal escalation transformer · results dashboard<br>
+    Kushal Badal (first author), M. T. Alam, S. Dasgupta, X. Yuan, K. Roy · North Carolina A&amp;T State University · manuscript under review at <i>Multimedia Tools and Applications</i></p>
+  </div>
+  <button class="btn" id="theme" type="button">Toggle dark mode</button>
+</header>
+
+<section class="kpis" aria-label="Key results">
+  <div class="tile"><div class="v">94.00%</div><div class="l">accuracy on RWF-2000 (standard split); 93.45 ± 0.37 over five seeds</div></div>
+  <div class="tile"><div class="v">1.78M</div><div class="l">trainable parameters, 199× fewer than CUE-Net (354M) at the same accuracy</div></div>
+  <div class="tile"><div class="v">97.20%</div><div class="l">one unified model trained on all five datasets (5,501 clips)</div></div>
+  <div class="tile"><div class="v">99.50%</div><div class="l">RLVS, 5-fold cross-validation (SCFD 93.67%, Hockey 98.90%)</div></div>
+  <div class="tile"><div class="v">3.2 ms</div><div class="l">per Stage 2 forward pass on an RTX 4090; 4.5 s end to end per 5-s clip</div></div>
+</section>
+
+<div class="grid">
+  <section class="card c7">
+    <h2>Live demo</h2>
+    <p class="cs">RWF-2000 test clips the model was not trained on. Stage 1 signals appear as the 32 frames are sampled; Stage 2 classifies the whole clip. Faces are blurred.</p>
+    <video controls preload="metadata" poster="../demo/demo_still_fight.png" src="../demo/demo_violence_detection.mp4"></video>
+  </section>
+  <section class="card c5">
+    <h2>RWF-2000: comparison with published methods</h2>
+    <p class="cs">Accuracy (%), standard 80/20 split; prior results as listed by CUE-Net</p>
+    <div id="sota"></div>
+    <details><summary>Show data</summary><div id="sota-t"></div></details>
+  </section>
+
+  <section class="card c12">
+    <h2>Test-set explorer: all 400 RWF-2000 test clips</h2>
+    <p class="cs">Each point is one test clip, sorted by the predicted violence probability (trained model, single deterministic pass; 376 of 400 correct at threshold 0.5, as in Table 5). Hover over the chart to see a clip's gates and per-frame escalation weights.</p>
+    <div class="explorer">
+      <div>
+        <div class="legend"><span><i style="background:var(--s2)"></i>labelled Fight</span><span><i style="background:var(--s1)"></i>labelled No fight</span><span>hollow circle = misclassified</span></div>
+        <div id="dots"></div>
+      </div>
+      <div class="detail" id="detail"></div>
+    </div>
+  </section>
+
+  <section class="card c4">
+    <h2>Accuracy on five datasets</h2>
+    <p class="cs">5-fold cross-validation (clip-level folds), mean ± SD</p>
+    <div id="five"></div>
+    <details><summary>Show data</summary><div id="five-t"></div></details>
+  </section>
+  <section class="card c4">
+    <h2>Cross-dataset transfer</h2>
+    <p class="cs">Train on one dataset (row), test on another (column) without adaptation; accuracy (%)</p>
+    <div id="cross"></div>
+    <details><summary>Show data</summary><div id="cross-t"></div></details>
+  </section>
+  <section class="card c4">
+    <h2>Robustness to degraded video</h2>
+    <p class="cs">Test videos degraded and re-processed through the full pipeline; no retraining; mean ± SD over five models</p>
+    <div id="rob"></div>
+    <details><summary>Show data</summary><div id="rob-t"></div></details>
+  </section>
+
+  <section class="card c7">
+    <h2>Five-seed ablation: what each component contributes</h2>
+    <p class="cs">Change in accuracy vs. the full model (points), mean paired difference over five seeds</p>
+    <div class="legend"><span><i style="background:var(--crit)"></i>significant drop (p &lt; 0.05)</span><span><i style="background:var(--muted)"></i>not significant</span></div>
+    <div id="abl"></div>
+    <details><summary>Show data</summary><div id="abl-t"></div></details>
+  </section>
+  <section class="card c5">
+    <h2>Where the time goes</h2>
+    <p class="cs">Measured time per 5-s clip on an RTX 4090 (ms). Stage 1 feature extraction dominates; the trainable model is 0.5%.</p>
+    <div id="time"></div>
+    <details><summary>Show data</summary><div id="time-t"></div></details>
+  </section>
+</div>
+<p class="foot">All results are taken from the manuscript (Tables 4, 5, 6, 9, 10, 12, 16 and 19). The 94.00% result selects epoch and threshold on the test split, as in prior work; the five-seed value and the ablations use the same protocol, and the manuscript also reports a stricter read-out. The escalation weights are temporal pooling weights: the manuscript shows they do not localize the violent moment in time.</p>
+</div>
+</div>
+<div id="tip" role="tooltip"></div>
+<script src="data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const tip=document.getElementById('tip');
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function txt(p,x,y,s,a={}){const e=el('text',Object.assign({x,y},a),p);e.textContent=s;return e}
+function showTip(ev,html){tip.innerHTML=html;tip.style.opacity=1;const r=tip.getBoundingClientRect();
+  let x=ev.clientX+14,y=ev.clientY+14;if(x+r.width>innerWidth-8)x=ev.clientX-r.width-14;if(y+r.height>innerHeight-8)y=ev.clientY-r.height-14;
+  tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.style.opacity=0}
+function hover(node,html){node.addEventListener('mousemove',e=>showTip(e,html));node.addEventListener('mouseleave',hideTip)}
+function table(id,head,rows){const t=document.createElement('table');t.innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');document.getElementById(id).appendChild(t)}
+function svg(id,w,h){return el('svg',{viewBox:`0 0 ${w} ${h}`,role:'img'},document.getElementById(id))}
+
+// Horizontal bars; value labels at the bar ends
+function hbars(id,rows,{min=0,max,w=520,lw=170,fmt=v=>v.toFixed(2),unit='',ticks}){
+  const rh=28,h=rows.length*rh+26,s=svg(id,w,h),x0=lw,x1=w-56,sx=v=>x0+(x1-x0)*(v-min)/(max-min);
+  (ticks||[0,1,2,3,4].map(k=>min+(max-min)*k/4)).forEach(v=>{const x=sx(v);el('line',{x1:x,x2:x,y1:0,y2:h-22,stroke:'var(--grid)'},s);txt(s,x,h-6,v.toLocaleString(),{'text-anchor':'middle'})});
+  rows.forEach((r,i)=>{const y=i*rh+4,bw=Math.max(2,sx(r.v)-x0);
+    txt(s,x0-8,y+15,r.l,{'text-anchor':'end'});
+    const b=el('rect',{x:x0,y:y+2,width:bw,height:rh-10,rx:4,fill:r.c||'var(--muted)'},s);
+    txt(s,x0+bw+6,y+15,fmt(r.v)+unit,{class:r.hl?'valb':'val'});
+    const hit=el('rect',{x:0,y,width:w,height:rh,fill:'transparent',class:'hit'},s);hover(hit,r.tip||`<b>${r.l}</b><br>${fmt(r.v)}${unit}`)});
+}
+// Vertical bars with SD error bars
+function vbars(id,rows,{min,max,w=400,h=250,col,ticks}){
+  const s=svg(id,w,h),y0=h-42,y1=14,x0=34,sy=v=>y0-(y0-y1)*(v-min)/(max-min),bw=(w-x0)/rows.length;
+  (ticks||[0,1,2,3,4].map(k=>min+(max-min)*k/4)).forEach(v=>{const y=sy(v);el('line',{x1:x0,x2:w,y1:y,y2:y,stroke:'var(--grid)'},s);txt(s,x0-6,y+4,v,{'text-anchor':'end'})});
+  rows.forEach((r,i)=>{const cx=x0+bw*i+bw/2,bwid=Math.min(44,bw*.58),top=sy(r.v);
+    el('rect',{x:cx-bwid/2,y:top,width:bwid,height:y0-top,rx:4,fill:r.c||col},s);
+    if(r.sd){el('line',{x1:cx,x2:cx,y1:sy(r.v+r.sd),y2:sy(r.v-r.sd),stroke:'var(--ink)','stroke-width':1.3},s);
+      [r.v+r.sd,r.v-r.sd].forEach(v=>el('line',{x1:cx-5,x2:cx+5,y1:sy(v),y2:sy(v),stroke:'var(--ink)','stroke-width':1.3},s))}
+    txt(s,cx,sy(r.v+(r.sd||0))-6,r.v.toFixed(2),{'text-anchor':'middle',class:'valb'});
+    r.l.split('\n').forEach((ln,j)=>txt(s,cx,y0+16+j*14,ln,{'text-anchor':'middle'}));
+    const hit=el('rect',{x:cx-bw/2,y:0,width:bw,height:h,fill:'transparent',class:'hit'},s);
+    hover(hit,`<b>${r.l.replace('\n',' ')}</b><br>${r.v.toFixed(2)}%${r.sd!=null?' ± '+r.sd.toFixed(2):''}${r.n?'<br>'+r.n:''}`)});
+}
+
+// ---- data copied from the manuscript ----
+const SOTA=[['This work (1.78M params)',94.00,1],['CUE-Net (354M params)',94.00],['ACTION-VST',93.59],['Video Swin',91.25],['SPIL',89.30],['Flow Gated',87.25],['I3D',83.40],['ConvLSTM',77.00]];
+hbars('sota',SOTA.map(([l,v,hl])=>({l,v,hl,c:hl?'var(--s1)':'var(--muted)'})),{min:70,max:95,w:500,lw:178,ticks:[70,75,80,85,90,95]});
+table('sota-t',['Method','Accuracy (%)'],SOTA.map(r=>[r[0],r[1].toFixed(2)]));
+
+const FIVE=[['RWF-2000',95.70,1.03,'2,000 clips'],['RLVS',99.50,0.27,'2,000 clips'],['Hockey',98.90,0.58,'1,000 clips'],['SCFD',93.67,1.63,'300 clips'],['Movies',100.0,0.00,'201 clips']];
+vbars('five',FIVE.map(([l,v,sd,n])=>({l,v,sd,n})),{min:85,max:102,col:'var(--s1)',ticks:[85,90,95,100]});
+table('five-t',['Dataset','Clips','Accuracy (%)'],FIVE.map(r=>[r[0],r[3].replace(' clips',''),r[1].toFixed(2)+' ± '+r[2].toFixed(2)]));
+
+const ROB=[['Unmodified',93.35,0.58],['Low light\nmoderate',92.65,0.95],['Low light\nsevere',84.35,1.78],['Occlusion\n15%',90.55,1.25],['Occlusion\n30%',87.45,1.34]];
+vbars('rob',ROB.map(([l,v,sd],i)=>({l,v,sd,c:i?'var(--s2)':'var(--s1)'})),{min:75,max:97,ticks:[75,80,85,90,95]});
+table('rob-t',['Test condition','Accuracy (%)'],ROB.map(r=>[r[0].replace('\n',' '),r[1].toFixed(2)+' ± '+r[2].toFixed(2)]));
+
+const DS=['RWF-2000','Movies','Hockey','SCFD','RLVS'];
+const CROSS=[[null,78.1,70.8,91.3,87.9],[63.2,null,63.5,67.3,54.8],[60.2,61.2,null,66.0,79.3],[85.3,97.0,91.2,null,91.7],[82.3,88.6,52.0,72.0,null]];
+(function(){const w=400,h=300,s=svg('cross',w,h),x0=74,y0=8,cw=(w-x0)/5,ch=(h-y0-36)/5,steps=[50,57,64,71,78,85,92];
+  CROSS.forEach((row,i)=>{txt(s,x0-8,y0+ch*i+ch/2+4,DS[i],{'text-anchor':'end'});
+    row.forEach((v,j)=>{const x=x0+cw*j,y=y0+ch*i;
+      if(v==null){el('rect',{x:x+1,y:y+1,width:cw-2,height:ch-2,rx:4,fill:'var(--grid)'},s);txt(s,x+cw/2,y+ch/2+4,'—',{'text-anchor':'middle'});return}
+      let k=steps.filter(t=>v>=t).length;const r=el('rect',{x:x+1,y:y+1,width:cw-2,height:ch-2,rx:4,fill:`var(--seq${k})`},s);
+      const t=txt(s,x+cw/2,y+ch/2+4,v.toFixed(1),{'text-anchor':'middle'});t.style.fill=k>=4?'#fff':'#191919';
+      const hit=el('rect',{x,y,width:cw,height:ch,fill:'transparent',class:'hit'},s);hover(hit,`Train <b>${DS[i]}</b> → test <b>${DS[j]}</b><br>${v.toFixed(1)}%`)})});
+  DS.forEach((d,j)=>txt(s,x0+cw*j+cw/2,h-18,d,{'text-anchor':'middle'}));txt(s,x0+(w-x0)/2,h-2,'test dataset →',{'text-anchor':'middle'});
+})();
+table('cross-t',['Train \\ Test'].concat(DS),CROSS.map((r,i)=>[DS[i]].concat(r.map(v=>v==null?'—':v.toFixed(1)))));
+
+const ABL=[['w/o person features',-2.70,0.013],['w/o skeleton encoder',-2.65,0.004],['w/o visual stream',-2.45,0.002],['w/o augmentation',-2.30,0.001],['w/o mixup',-1.30,0.012],['reduced model',-0.40,0.327],['w/o escalation transformer',-0.25,0.611],['w/o interaction',-0.25,0.655],['w/o motion discriminator',-0.20,0.621],['w/o gating (constant 0.5)',0.10,0.825],['w/o optical flow',0.60,0.248],['w/o keypoints (crops kept)',1.00,0.089]];
+(function(){const w=820,rh=26,h=ABL.length*rh+26,s=svg('abl',w,h),x0=210,x1=w-20,min=-3.2,max=2.4,sx=v=>x0+(x1-x0)*(v-min)/(max-min);
+  for(let v=-3;v<=1;v++){const x=sx(v);el('line',{x1:x,x2:x,y1:0,y2:h-22,stroke:'var(--grid)'},s);txt(s,x,h-6,(v>0?'+':'')+v,{'text-anchor':'middle'})}
+  el('line',{x1:sx(0),x2:sx(0),y1:0,y2:h-22,stroke:'var(--ink2)'},s);
+  ABL.forEach(([l,d,p],i)=>{const y=i*rh+3,a=sx(Math.min(0,d)),b=sx(Math.max(0,d));
+    txt(s,x0-8,y+14,l,{'text-anchor':'end'});
+    el('rect',{x:a,y:y+2,width:Math.max(2,b-a),height:rh-9,rx:4,fill:p<0.05?(d<0?'var(--crit)':'var(--s1)'):'var(--muted)'},s);
+    txt(s,(d<0?sx(0):b)+8,y+14,(d>0?'+':'')+d.toFixed(2)+'   p = '+p.toFixed(3),{'text-anchor':'start',class:'val'});
+    const hit=el('rect',{x:0,y,width:w,height:rh,fill:'transparent',class:'hit'},s);hover(hit,`<b>${l}</b><br>Δ ${(d>0?'+':'')+d.toFixed(2)} points · p = ${p.toFixed(3)}<br>${p<0.05?'significant':'not significant'} (paired t-test, 5 seeds)`)});
+})();
+table('abl-t',['Configuration','Δ accuracy (points)','p'],ABL.map(r=>[r[0],(r[1]>0?'+':'')+r[1].toFixed(2),r[2].toFixed(3)]));
+
+const TIME=[['Optical flow (CPU)',2107],['YOLOv8x-Pose + YOLOv8x',750],['Video decoding',706],['CLIP person crops',629],['VideoMAE-Huge',140],['Other',50],['CLIP semantic scores',47],['Stage 2, 8 MC-dropout passes',23.9],['Skeleton + interaction features',22]];
+hbars('time',TIME.map(([l,v])=>({l,v,c:l.startsWith('Stage 2')?'var(--s1)':'var(--muted)',hl:l.startsWith('Stage 2'),tip:`<b>${l}</b><br>${v.toLocaleString()} ms · ${(v/4475*100).toFixed(1)}% of 4,475 ms`})),{min:0,max:2400,w:500,lw:200,ticks:[0,500,1000,1500,2000],fmt:v=>v>=30?Math.round(v).toLocaleString():String(v),unit:' ms'});
+table('time-t',['Component','Time (ms)'],TIME.map(r=>[r[0],r[1].toLocaleString()]));
+
+// ---- test-set explorer: every clip, sorted by predicted probability ----
+(function(){const C=(window.CLIPS||[]).slice().sort((a,b)=>a.p-b.p);const n=C.length;if(!n)return;
+  const w=760,h=300,s=svg('dots',w,h),x0=40,x1=w-12,y0=h-36,y1=12;
+  const sx=i=>x0+(x1-x0)*i/(n-1),sy=v=>y0-(y0-y1)*v;
+  [0,.25,.5,.75,1].forEach(v=>{el('line',{x1:x0,x2:x1,y1:sy(v),y2:sy(v),stroke:v===.5?'var(--ink2)':'var(--grid)','stroke-dasharray':v===.5?'4 3':'none'},s);txt(s,x0-6,sy(v)+4,v.toFixed(2),{'text-anchor':'end'})});
+  txt(s,x1,sy(.5)-6,'threshold 0.5',{'text-anchor':'end'});
+  [0,100,200,300,400].forEach(k=>txt(s,sx(Math.min(k,n-1)),y0+16,k,{'text-anchor':'middle'}));
+  txt(s,(x0+x1)/2,h-2,'test clips, sorted by predicted violence probability →',{'text-anchor':'middle'});
+  const wrongOf=c=>(c.p>=.5?1:0)!==c.y;
+  C.forEach((c,i)=>{if(!wrongOf(c))el('circle',{cx:sx(i),cy:sy(c.p),r:2.6,fill:c.y?'var(--s2)':'var(--s1)'},s)});
+  C.forEach((c,i)=>{if(wrongOf(c))el('circle',{cx:sx(i),cy:sy(c.p),r:4,fill:'var(--surface)',stroke:c.y?'var(--s2)':'var(--s1)','stroke-width':2},s)});
+  const cur=el('circle',{r:7,fill:'none',stroke:'var(--ink)','stroke-width':1.5,opacity:0},s);
+  const hit=el('rect',{x:x0-6,y:0,width:x1-x0+12,height:y0+4,fill:'transparent',class:'hit'},s);
+  function pick(e){const r=s.getBoundingClientRect(),x=(e.clientX-r.left)*w/r.width;const i=Math.max(0,Math.min(n-1,Math.round((x-x0)/(x1-x0)*(n-1))));const c=C[i];
+    cur.setAttribute('cx',sx(i));cur.setAttribute('cy',sy(c.p));cur.setAttribute('opacity',1);
+    showTip(e,`<b>${c.y?'Fight':'No fight'}</b> clip · p = ${c.p.toFixed(3)}<br>${wrongOf(c)?'misclassified':'correct'} · ${c.n} persons/frame`);detail(c)}
+  hit.addEventListener('mousemove',pick);hit.addEventListener('click',pick);hit.addEventListener('mouseleave',hideTip);
+  const st=n-1;cur.setAttribute('cx',sx(st));cur.setAttribute('cy',sy(C[st].p));cur.setAttribute('opacity',1);detail(C[st]);
+})();
+function detail(c){const wrong=(c.p>=.5?1:0)!==c.y;const D=document.getElementById('detail');
+  const e=c.e,W=300,H=80;let pts=e.map((v,i)=>`${(i/(e.length-1))*W},${H-v*H}`).join(' ');
+  D.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><div><div style="font-size:12.5px;color:var(--ink2)">Violence probability</div><div class="big">${c.p.toFixed(3)}</div></div>
+  <div style="text-align:right"><span class="pill" style="background:${c.p>=.5?'var(--crit)':'var(--good)'}">${c.p>=.5?'⚠ Predicted fight':'✓ Predicted no fight'}</span><div style="font-size:12.5px;margin-top:6px">Label: ${c.y?'Fight':'No fight'} · <b style="color:${wrong?'var(--crit)':'var(--goodtext)'}">${wrong?'✗ wrong':'✓ correct'}</b></div></div></div>
+  <div style="font-size:12.5px;color:var(--ink2);margin:12px 0 4px">Stream gates</div>
+  ${[['Skeleton',c.g[0],'var(--s3)'],['Visual',c.g[1],'var(--s1)']].map(([n,g,col])=>`<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin:3px 0"><span style="width:60px">${n}</span><span style="flex:1;height:9px;border-radius:5px;background:var(--grid);position:relative"><span style="position:absolute;left:0;top:0;bottom:0;width:${g*100}%;border-radius:5px;background:${col}"></span></span><span style="width:34px;text-align:right">${g.toFixed(2)}</span></div>`).join('')}
+  <div style="font-size:12.5px;color:var(--ink2);margin:12px 0 4px">Escalation weights over the 32 sampled frames</div>
+  <svg viewBox="0 -4 ${W} ${H+8}" style="max-width:100%"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--axis)"/><line x1="0" x2="${W}" y1="0" y2="0" stroke="var(--grid)"/><polyline points="${pts}" fill="none" stroke="var(--s2)" stroke-width="2"/></svg>
+  <div style="font-size:12px;color:var(--ink2);margin-top:6px">Clip ${c.id} · ${c.n} detected persons per frame</div>`}
+
+document.getElementById('theme').addEventListener('click',()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'});
+if(location.hash==='#dark'||location.hash==='#light')document.documentElement.dataset.theme=location.hash.slice(1);
+</script>
+</body>
+</html>
