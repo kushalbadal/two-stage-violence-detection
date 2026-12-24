@@ -7,7 +7,7 @@ North Carolina A&T State University · *Manuscript under review at Multimedia To
 
 ![Demo preview](demo/demo_preview.gif)
 
-▶ **Full demo video (59 s):** [`demo/demo_violence_detection.mp4`](demo/demo_violence_detection.mp4)
+▶ **Demo video (36 s):** [`demo/demo_violence_detection.mp4`](demo/demo_violence_detection.mp4)
 📊 **Interactive results dashboard:** [open it in your browser](https://kushalbadal.github.io/two-stage-violence-detection/dashboard/)
 
 ---
@@ -52,8 +52,9 @@ training. In each clip:
 - **After the 5-second clip:** Stage 2 outputs the stream gates, the per-frame escalation weights
   and the violence probability for the clip.
 
-The video includes one failure case: a crowded night-time infrared clip. Low light is the weakness
-the robustness tests measured. Faces are blurred.
+The video shows three fights the model detects correctly. It is not always right: on the 400 test
+clips it misses 9 fights and raises 15 false alarms, and low light is its main weakness. The
+test-set explorer in the dashboard shows every clip, including those mistakes. Faces are blurred.
 
 | Fight detected | Bar brawl, many people |
 |---|---|
